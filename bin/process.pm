@@ -347,6 +347,14 @@ sub id_incr {
 	return "$major.". ( ++$minor )." $now";
 }
 
+# En XML-komento du streketoj ne rajtas sekvi unu la alian.
+sub legu_shanghon_por_xml {
+	my ($shangh_file) = @_;
+	my $shg = read_file($shangh_file);
+	$shg =~ s/-(?=-)/- /gx;
+	return $shg;
+}
+
 # ni legas la ŝanĝojn el dosiero shangoj.msg
 # kaj metas kapen de ŝanĝprotkoleto, kiu troviĝas piede de artikolo,
 # ni mallongigas ĝin al maksimume 20 linioj
@@ -357,8 +365,7 @@ sub log_incr {
 	my @lines = split(/\n/x,$alog);
 	$alog = join("\n",splice(@lines,0,20));
 
-	#my $shg = decode('utf8', read_file($shangh_file));
-	my $shg = read_file($shangh_file);
+	my $shg = legu_shanghon_por_xml($shangh_file);
 	return "\$Log\$\nversio $ver\n".$shg."\n$alog\n-->";
 }
 
@@ -369,8 +376,7 @@ sub init_ver {
 
 	# $Id: test.xml,v 1.1 2019/12/01 16:57:36 afido Exp $
     my $art = read_file("$artfile");
-	#my $shg = decode('utf8', read_file($shangh_file));
-	my $shg = read_file($shangh_file);
+	my $shg = legu_shanghon_por_xml($shangh_file);
 
 	if ( $artfile =~ m{
 		/([^/]+\.xml) # dosiernomo sen pado
