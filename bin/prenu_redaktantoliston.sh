@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # Ni akiras la liston de redaktantoj kiel simpla teksto
+set -e
 
 basedir=${HOME}
 etc=${basedir}/etc
@@ -11,8 +12,18 @@ retry=3
 REVO_HOST="reta-vortaro.de"
 url=https://${REVO_HOST}${ADM_URL}/redaktantoj.pl
 
-# legu aktualan liston de redaktantoj
-echo "${redj} <- ${url}" 
-curl -o ${redj} --fail --user ${ADM_USER}:${ADM_PASSWORD} --max-time ${timeout} --retry ${retry} ${url}
+# Ne anstataŭigu la antaŭan liston antaŭ ol la nova estas kompleta.
+tmp=$(mktemp "${redj}.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+echo "${redj} <- ${url}"
+curl -o "$tmp" --fail --user "${ADM_USER}:${ADM_PASSWORD}" --max-time "$timeout" --retry "$retry" "$url"
 
-wc "${redj}"
+# processmail.pl serĉas adresojn inter < kaj >. Ankaŭ erarpaĝo povas
+# alveni kun HTTP-stato 200.
+if ! grep -Eq '^[^#<]*<[^<>[:space:]@]+@[^<>[:space:]@]+>' "$tmp"; then
+  echo "Neniu redaktanto trovita en la elŝutita listo!" >&2
+  exit 1
+fi
+
+mv "$tmp" "$redj"
+wc "$redj"

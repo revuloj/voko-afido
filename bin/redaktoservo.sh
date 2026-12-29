@@ -7,22 +7,15 @@
 # poŝtservo al kiu ni sendas konfirmojn kaj fine
 # forsendas per sendmail -q
 
-basedir=${HOME}
-etc=${basedir}/etc
-redj=${etc}/voko.redaktantoj
-proc=${HOME}/voko-afido/bin/processmail.pl
-timeout=60
-retry=3
+bindir="${HOME}/voko-afido/bin"
+proc="${bindir}/processmail.pl"
 
 datetime=$(date +%Y%m%d_%H%M%S)
 log=${HOME}/log/redsrv-${datetime}.log
 
-REVO_HOST="reta-vortaro.de"
-url=https://${REVO_HOST}/cgi-bin/admin/redaktantoj.pl
-
-# legu aktualan liston de redaktantoj
-echo "${redj} <- ${url}" | tee ${log}
-curl -o ${redj} --fail --user ${ADM_USER}:${ADM_PASSWORD} --max-time ${timeout} --retry ${retry} ${url} 2>&1 | tee -a ${log}
+# Ne prenu retpoŝtojn, se la listo de redaktantoj ne estas aktuala.
+ADM_URL=/cgi-bin/admin "${bindir}/prenu_redaktantoliston.sh" 2>&1 | tee "$log"
+[[ ${PIPESTATUS[0]} == 0 ]] || exit 1
 
 ### prenu retpoŝtojn...
 
